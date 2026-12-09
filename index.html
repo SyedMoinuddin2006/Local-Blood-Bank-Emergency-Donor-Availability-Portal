@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Local Blood Bank &amp; Emergency Donor Availability Portal</title>
+    <style>
+        :root {
+            --bg: #f4f6f9;
+            --surface: #ffffff;
+            --surface-alt: #f8fafc;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --crimson: #b91c1c;
+            --crimson-dark: #991b1b;
+            --crimson-soft: #fef2f2;
+            --emerald: #047857;
+            --emerald-soft: #ecfdf5;
+            --amber: #b45309;
+            --amber-soft: #fffbeb;
+            --blue: #1d4ed8;
+            --blue-soft: #eff6ff;
+            --radius: 12px;
+            --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.45;
+        }
+
+        header {
+            background: linear-gradient(135deg, #7f1d1d 0%, #b91c1c 60%, #dc2626 100%);
+            color: #fff;
+            padding: 18px 24px;
+            box-shadow: 0 4px 18px rgba(127, 29, 29, 0.25);
+        }
+
+        .header-inner {
+            max-width: 1320px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-badge {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            display: grid;
+            place-items: center;
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        .brand h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .brand p {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.86);
+        }
+
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .btn {
+            border: 1px solid transparent;
+            border-radius: 9px;
+            padding: 9px 15px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-white {
+            background: #fff;
+            color: var(--crimson);
+        }
+
+        .btn-white:hover {
+            background: #fef2f2;
+        }
+
+        .btn-outline-white {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            border-color: rgba(255, 255, 255, 0.35);
+        }
+
+        .btn-outline-white:hover {
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        .btn-primary {
+            background: var(--crimson);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: var(--crimson-dark);
+        }
+
+        .btn-secondary {
+            background: var(--surface);
+            color: var(--text);
+            border-color: var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--surface-alt);
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.78rem;
+            border-radius: 7px;
+        }
+
+        .container {
+            max-width: 1320px;
+            margin: 20px auto;
+            padding: 0 20px 40px;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .kpi-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px 18px;
+            box-shadow: var(--shadow);
+        }
+
+        .kpi-label {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .kpi-value {
+            font-size: 1.75rem;
+            font-weight: 800;
+            margin-top: 4px;
+        }
+
+        .kpi-sub {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+        }
+
+        .tab-btn {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 8px 15px;
+            border-radius: 9px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+        }
+
+        .tab-btn.active {
+            background: var(--crimson);
+            color: #fff;
+            border-color: var(--crimson);
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px;
+            box-shadow: var(--shadow);
+            margin-bottom: 18px;
+        }
+
+        .card-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .card-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+        }
+
+        .blood-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+            gap: 12px;
+        }
+
+        .blood-tile {
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 14px;
+            background: var(--surface-alt);
+            cursor: pointer;
+            transition: transform 0.12s ease, border-color 0.12s ease;
+        }
+
+        .blood-tile:hover {
+            transform: translateY(-2px);
+            border-color: var(--crimson);
+        }
+
+        .blood-tile.critical {
+            border-color: #fca5a5;
+            background: var(--crimson-soft);
+        }
+
+        .blood-tile.low {
+            border-color: #fcd34d;
+            background: var(--amber-soft);
+        }
+
+        .blood-type {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--crimson);
+        }
+
+        .blood-units {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin: 4px 0;
+        }
+
+        .blood-meta {
+            font-size: 0.76rem;
+            color: var(--muted);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+        }
+
+        .badge-critical {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge-low {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-healthy {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-blue {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge-muted {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 18px;
+        }
+
+        @media (max-width: 960px) {
+            .two-col {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        input,
+        select,
+        textarea {
+            font: inherit;
+            padding: 8px 11px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #fff;
+            color: var(--text);
+            font-size: 0.88rem;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: 2px solid rgba(185, 28, 28, 0.22);
+            border-color: var(--crimson);
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            font-size: 0.76rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--muted);
+            background: var(--surface-alt);
+        }
+
+        tr:hover td {
+            background: #fafbfd;
+        }
+
+        .sos-item {
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--crimson);
+            border-radius: 10px;
+            padding: 13px 15px;
+            margin-bottom: 10px;
+            background: #fff;
+        }
+
+        .sos-item.fulfilled {
+            border-left-color: var(--emerald);
+            opacity: 0.82;
+        }
+
+        .sos-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .sos-meta {
+            font-size: 0.82rem;
+            color: var(--muted);
+            margin: 5px 0 8px;
+        }
+
+        .match-box {
+            border: 1px dashed #cbd5e1;
+            border-radius: 10px;
+            padding: 12px;
+            background: var(--surface-alt);
+            margin-top: 12px;
+        }
+
+        .match-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .match-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 11px;
+        }
+
+        .bank-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 14px;
+        }
+
+        .mini-groups {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .mini-group {
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 5px 7px;
+            font-size: 0.78rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .sql-editor {
+            width: 100%;
+            min-height: 110px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.84rem;
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #334155;
+        }
+
+        .sql-schema-pre {
+            max-height: 280px;
+            overflow: auto;
+            background: #0f172a;
+            color: #cbd5e1;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 0.78rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+
+        dialog {
+            border: none;
+            border-radius: 14px;
+            padding: 0;
+            width: min(520px, 94vw);
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+            margin: auto;
+        }
+
+        dialog::backdrop {
+            background: rgba(15, 23, 42, 0.52);
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-head {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .form-field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-field.full {
+            grid-column: 1 / -1;
+        }
+
+        .form-field label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        .toast {
+            position: fixed;
+            right: 18px;
+            bottom: 18px;
+            background: #0f172a;
+            color: #fff;
+            padding: 11px 16px;
+            border-radius: 10px;
+            font-size: 0.86rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            z-index: 999;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-badge">+</div>
+                <div>
+                    <h1>Local Blood Bank &amp; Emergency Donor Portal</h1>
+                    <p>Real-time blood inventory, compatibility matching, and emergency donor dispatch (HTML + CSS + JS
+                        + SQL)</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-white" onclick="openModal('sosModal')">+ Post Emergency SOS</button>
+                <button class="btn btn-outline-white" onclick="openModal('donorModal')">+ Register Donor</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="kpi-grid" id="kpiGrid"></section>
+
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="overview">Overview &amp; Compatibility Matcher</button>
+            <button class="tab-btn" data-tab="inventory">Blood Inventory</button>
+            <button class="tab-btn" data-tab="donors">Emergency Donors</button>
+            <button class="tab-btn" data-tab="banks">Local Blood Banks</button>
+            <button class="tab-btn" data-tab="sql">SQL Database &amp; Console</button>
+        </nav>
+
+        <!-- TAB 1: OVERVIEW & MATCHER -->
+        <section class="tab-panel active" id="tab-overview">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Live Blood Group Stock Matrix (Click any group to match)</div>
+                    <span class="badge badge-muted" id="lastSyncBadge">Synced with Local SQL Store</span>
+                </div>
+                <div class="blood-grid" id="bloodGrid"></div>
+            </div>
+
+            <div class="two-col">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Instant Clinical Compatibility Matcher</div>
+                    </div>
+                    <div class="filters">
+                        <select id="matchBloodGroup">
+                            <option value="O-">O-</option>
+                            <option value="O+">O+</option>
+                            <option value="A-">A-</option>
+                            <option value="A+">A+</option>
+                            <option value="B-">B-</option>
+                            <option value="B+">B+</option>
+                            <option value="AB-">AB-</option>
+                            <option value="AB+">AB+</option>
+                        </select>
+                        <select id="matchComponent">
+                            <option value="Whole Blood">Whole Blood</option>
+                            <option value="PRBC">PRBC</option>
+                            <option value="Platelets">Platelets</option>
+                            <option value="FFP">FFP (Plasma)</option>
+                        </select>
+                        <input type="number" id="matchUnits" value="2" min="1" max="20" style="width:90px" />
+                        <button class="btn btn-primary" onclick="runMatcher()">Find Matches</button>
+                    </div>
+                    <div id="matcherResults"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Emergency SOS Requests</div>
+                        <button class="btn btn-secondary btn-sm" onclick="openModal('sosModal')">+ New SOS</button>
+                    </div>
+                    <div id="sosList"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: INVENTORY -->
+        <section class="tab-panel" id="tab-inventory">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Blood Bank Component Inventory</div>
+                    <div class="filters" style="margin-bottom:0">
+                        <select id="invBankFilter" onchange="renderInventory()"></select>
+                        <select id="invGroupFilter" onchange="renderInventory()">
+                            <option value="">All Blood Groups</option>
+                            <option>O-</option>
+                            <option>O+</option>
+                            <option>A-</option>
+                            <option>A+</option>
+                            <option>B-</option>
+                            <option>B+</option>
+                            <option>AB-</option>
+                            <option>AB+</option>
+                        </select>
+                        <select id="invCompFilter" onchange="renderInventory()">
+                            <option value="">All Components</option>
+                            <option>Whole Blood</option>
+                            <option>PRBC</option>
+                            <option>Platelets</option>
+                            <option>FFP</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Blood Bank</th>
+                                <th>Group</th>
+                                <th>Component</th>
+                                <th>Units</th>
+                                <th>Status</th>
+                                <th>Expiring Soon</th>
+                                <th>Adjust Stock</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: DONORS -->
+        <section class="tab-panel" id="tab-donors">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Emergency Donor Availability Directory</div>
+                    <button class="btn btn-primary btn-sm" onclick="openModal('donorModal')">+ Register Donor</button>
+                </div>
+                <div class="filters">
+                    <input type="text" id="donorSearch" placeholder="Search name, area, phone..."
+                        oninput="renderDonors()" />
+                    <select id="donorGroupFilter" onchange="renderDonors()">
+                        <option value="">All Groups</option>
+                        <option>O-</option>
+                        <option>O+</option>
+                        <option>A-</option>
+                        <option>A+</option>
+                        <option>B-</option>
+                        <option>B+</option>
+                        <option>AB-</option>
+                        <option>AB+</option>
+                    </select>
+                    <label style="font-size:0.85rem;display:flex;align-items:center;gap:6px;">
+                        <input type="checkbox" id="donorCompatibleToggle" onchange="renderDonors()" />
+                        Include compatible donors
+                    </label>
+                    <label style="font-size:0.85rem;display:flex;align-items:center;gap:6px;">
+                        <input type="checkbox" id="donorReadyOnly" onchange="renderDonors()" />
+                        Ready &amp; Eligible only (56-day rule)
+                    </label>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Donor</th>
+                                <th>Group</th>
+                                <th>Area &amp; Contact</th>
+                                <th>Availability</th>
+                                <th>56-Day Eligibility</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="donorsTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: BLOOD BANKS -->
+        <section class="tab-panel" id="tab-banks">
+            <div class="bank-grid" id="banksGrid"></div>
+        </section>
+
+        <!-- TAB 5: SQL SCHEMA & CONSOLE -->
+        <section class="tab-panel" id="tab-sql">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Interactive SQL Console (Runs on Embedded SQL Engine)</div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                        <button class="btn btn-secondary btn-sm"
+                            onclick="loadPresetSQL('SELECT * FROM inventory WHERE units <= 3 ORDER BY units ASC')">Low
+                            Stock Query</button>
+                        <button class="btn btn-secondary btn-sm"
+                            onclick="loadPresetSQL('SELECT full_name, blood_group, area, phone FROM donors WHERE availability = \'Available\'')">Available
+                            Donors</button>
+                        <button class="btn btn-secondary btn-sm"
+                            onclick="loadPresetSQL('SELECT patient_name, hospital_name, blood_group, units_needed, status FROM emergency_requests')">Active
+                            SOS</button>
+                        <button class="btn btn-secondary btn-sm" onclick="resetDatabase()">Reset SQL DB</button>
+                    </div>
+                </div>
+                <textarea id="sqlQueryInput"
+                    class="sql-editor">SELECT blood_group, component, units, min_threshold FROM inventory WHERE units <= 4 ORDER BY units ASC</textarea>
+                <div style="margin-top:10px;display:flex;gap:10px;align-items:center">
+                    <button class="btn btn-primary" onclick="executeUserSQL()">Run SQL Query</button>
+                    <span id="sqlMeta" style="font-size:0.82rem;color:var(--muted)"></span>
+                </div>
+                <div id="sqlOutput" class="table-wrap" style="margin-top:14px"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Embedded SQL Schema &amp; Seed Script</div>
+                </div>
+                <pre class="sql-schema-pre" id="sqlSchemaPreview"></pre>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL: POST EMERGENCY SOS -->
+    <dialog id="sosModal">
+        <div class="modal-head">
+            <strong>Post Emergency Blood SOS</strong>
+            <button class="btn btn-secondary btn-sm" onclick="closeModal('sosModal')">Close</button>
+        </div>
+        <form class="modal-body" onsubmit="submitSOS(event)">
+            <div class="form-grid">
+                <div class="form-field">
+                    <label>Patient / Case Label</label>
+                    <input required id="sosPatient" placeholder="e.g., Trauma ICU #512" />
+                </div>
+                <div class="form-field">
+                    <label>Hospital Name</label>
+                    <input required id="sosHospital" placeholder="e.g., City General Hospital" />
+                </div>
+                <div class="form-field">
+                    <label>Blood Group</label>
+                    <select id="sosGroup">
+                        <option>O-</option>
+                        <option>O+</option>
+                        <option>A-</option>
+                        <option>A+</option>
+                        <option>B-</option>
+                        <option>B+</option>
+                        <option>AB-</option>
+                        <option>AB+</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label>Component</label>
+                    <select id="sosComponent">
+                        <option>Whole Blood</option>
+                        <option>PRBC</option>
+                        <option>Platelets</option>
+                        <option>FFP</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label>Units Needed</label>
+                    <input type="number" id="sosUnits" value="2" min="1" max="20" required />
+                </div>
+                <div class="form-field">
+                    <label>Urgency</label>
+                    <select id="sosUrgency">
+                        <option>Critical</option>
+                        <option>High</option>
+                        <option>Moderate</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label>Contact Phone</label>
+                    <input required id="sosPhone" placeholder="+91-98111-90005" />
+                </div>
+                <div class="form-field">
+                    <label>District / Area</label>
+                    <input required id="sosArea" value="Central District" />
+                </div>
+                <div class="form-field full">
+                    <label>Clinical Notes</label>
+                    <input id="sosNotes" placeholder="Surgical prep / emergency requirement" />
+                </div>
+            </div>
+            <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:8px">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('sosModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary">Broadcast SOS</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- MODAL: REGISTER DONOR -->
+    <dialog id="donorModal">
+        <div class="modal-head">
+            <strong>Register Emergency Blood Donor</strong>
+            <button class="btn btn-secondary btn-sm" onclick="closeModal('donorModal')">Close</button>
+        </div>
+        <form class="modal-body" onsubmit="submitDonor(event)">
+            <div class="form-grid">
+                <div class="form-field">
+                    <label>Full Name</label>
+                    <input required id="donorName" placeholder="Full name" />
+                </div>
+                <div class="form-field">
+                    <label>Blood Group</label>
+                    <select id="donorGroup">
+                        <option>O-</option>
+                        <option>O+</option>
+                        <option>A-</option>
+                        <option>A+</option>
+                        <option>B-</option>
+                        <option>B+</option>
+                        <option>AB-</option>
+                        <option>AB+</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label>Age (18-65)</label>
+                    <input type="number" id="donorAge" value="28" min="18" max="65" required />
+                </div>
+                <div class="form-field">
+                    <label>Phone</label>
+                    <input required id="donorPhone" placeholder="+91-98201-55500" />
+                </div>
+                <div class="form-field">
+                    <label>Area / District</label>
+                    <input required id="donorArea" value="Central District" />
+                </div>
+                <div class="form-field">
+                    <label>Last Donation Date (optional)</label>
+                    <input type="date" id="donorLastDate" />
+                </div>
+                <div class="form-field full">
+                    <label>Notes</label>
+                    <input id="donorNotes" placeholder="Available evenings / rapid response" />
+                </div>
+            </div>
+            <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:8px">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('donorModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Donor</button>
+            </div>
+        </form>
+    </dialog>
+
+    <div class="toast" id="toast"></div>
+
+    <!-- EMBEDDED SQL SCHEMA & SEED DATA -->
+    <script id="portal-sql" type="text/sql">
+CREATE TABLE blood_banks (
+  id INTEGER PRIMARY KEY,
+  name TEXT,
+  address TEXT,
+  area TEXT,
+  phone TEXT,
+  is_24x7 INTEGER,
+  distance_km REAL
+);
+
+CREATE TABLE inventory (
+  id INTEGER PRIMARY KEY,
+  bank_id INTEGER,
+  blood_group TEXT,
+  component TEXT,
+  units INTEGER,
+  min_threshold INTEGER,
+  expiring_soon INTEGER
+);
+
+CREATE TABLE donors (
+  id INTEGER PRIMARY KEY,
+  full_name TEXT,
+  blood_group TEXT,
+  age INTEGER,
+  phone TEXT,
+  area TEXT,
+  availability TEXT,
+  last_donation_date TEXT,
+  emergency_opt_in INTEGER,
+  notes TEXT
+);
+
+CREATE TABLE emergency_requests (
+  id INTEGER PRIMARY KEY,
+  patient_name TEXT,
+  hospital_name TEXT,
+  blood_group TEXT,
+  component TEXT,
+  units_needed INTEGER,
+  units_fulfilled INTEGER,
+  urgency TEXT,
+  contact_phone TEXT,
+  area TEXT,
+  status TEXT,
+  notes TEXT
+);
+
+INSERT INTO blood_banks (id, name, address, area, phone, is_24x7, distance_km) VALUES (1, 'City Central Blood Bank & Trauma Center', '142 MG Road, Medical Enclave', 'Central District', '+91-98100-11220', 1, 1.4);
+INSERT INTO blood_banks (id, name, address, area, phone, is_24x7, distance_km) VALUES (2, 'St. Jude Community Blood Services', '28 Parkview Avenue', 'North Sector', '+91-98100-33440', 1, 3.8);
+INSERT INTO blood_banks (id, name, address, area, phone, is_24x7, distance_km) VALUES (3, 'Metro Lifeline Red Cross Center', '75 Civic Hospital Campus', 'East Zone', '+91-98100-55660', 1, 5.2);
+INSERT INTO blood_banks (id, name, address, area, phone, is_24x7, distance_km) VALUES (4, 'Mercy Regional Hematology Bank', '9 Lakefront Bypass', 'South Hub', '+91-98100-77880', 0, 6.9);
+
+INSERT INTO inventory (id, bank_id, blood_group, component, units, min_threshold, expiring_soon) VALUES (1, 1, 'O-', 'Whole Blood', 2, 6, 0);
+INSERT INTO inventory (id, bank_id, blood_group, component, units, min_threshold, expiring_soon) VALUES (2, 1, 'O+', 'Whole Blood', 14, 8, 2);
+INSERT INTO inventory (id, bank_id, blood_group, component, units, min_threshold, expiring_soon) VALUES (3, 1, 'A-', 'Whole Blood', 3, 5, 1);
+INSERT INTO inventory (id, bank_id, blood_group, component, units, min_threshold, expiring_soon) VALUES (4, 1, 'A+', 'Whole Blood', 11, 8, 1);
+INSERT INTO inventory (id, bank_id, blood_group, component, units, min_threshold, expiring_soon) VALUES (5, 1, 'B-', 'Whole Blood', 1, 4, 0);
+INSERT INTO inventory (id, bank_id, blood_group, component, units, min_threshold, expiring_soon) VALUES (6, 1, 'B+', 'Whole Blood', 9, 6, 0);
+INSERT INTO inventory (id, bank_id, blood_group, component, units, min_threshold, expiring_soon) VALUES (7, 1, 'AB-', 'Whole Blood', 2, 3, 0);
+INSERT INTO inventory (id, bank_id, blood_group, component, units, min_threshold, expiring_soon) VALUES (8, 1, 'AB+', 'Whole Blood', 6, 4, 1);
+INSERT INTO inventory (id, bank_id, blood_group, component, units, min_threshold, expiring_soon) VALUES (9, 1, 'O-', 'PRBC', 3, 5, 0);
+INSERT INTO inventory (id, bank_id, blood_group, component, units, min_threshold, expiring_soon) VALUES (10, 1, 'A+', 'Platelets', 4, 5, 2);
+INSERT INTO inventory (id, bank_id, blood_group, component, units, min_threshold, expiring_soon) VALUES (11, 2, 'O-', 'Whole Blood', 4, 5, 1);
+INSERT INTO inventory (id, bank_id, blood_group, component, units, min_threshold, expiring_soon) VALUES (12, 2, 'O+', 'Whole Blood', 8, 6, 0);
+INSERT INTO inventory (id, bank_id, blood_group, component, units, min_threshold, expiring_soon) VALUES (13, 2, 'A+', 'Whole Blood', 12, 6, 1);
+INSERT INTO inventory (id, bank_id, blood_group, component, units, min_threshold, expiring_soon) VALUES (14, 2, 'B-', 'PRBC', 2, 4, 0);
+INSERT INTO inventory (id, bank_id, blood_group, component, units, min_threshold, expiring_soon) VALUES (15, 2, 'O+', 'Platelets', 5, 4, 2);
+INSERT INTO inventory (id, bank_id, blood_group, component, units, min_threshold, expiring_soon) VALUES (16, 3, 'O-', 'Whole Blood', 1, 6, 0);
+INSERT INTO inventory (id, bank_id, blood_group, component, units, min_threshold, expiring_soon) VALUES (17, 3, 'O+', 'Whole Blood', 16, 8, 2);
+INSERT INTO inventory (id, bank_id, blood_group, component, units, min_threshold, expiring_soon) VALUES (18, 3, 'B+', 'Whole Blood', 13, 6, 1);
+INSERT INTO inventory (id, bank_id, blood_group, component, units, min_threshold, expiring_soon) VALUES (19, 3, 'O+', 'FFP', 9, 5, 0);
+INSERT INTO inventory (id, bank_id, blood_group, component, units, min_threshold, expiring_soon) VALUES (20, 4, 'A-', 'Whole Blood', 4, 4, 0);
+INSERT INTO inventory (id, bank_id, blood_group, component, units, min_threshold, expiring_soon) VALUES (21, 4, 'AB+', 'FFP', 7, 4, 0);
+
+INSERT INTO donors (id, full_name, blood_group, age, phone, area, availability, last_donation_date, emergency_opt_in, notes) VALUES (1, 'Aarav Mehta', 'O-', 29, '+91-98201-44011', 'Central District', 'Available', '2026-08-15', 1, 'Rapid responder (15 mins)');
+INSERT INTO donors (id, full_name, blood_group, age, phone, area, availability, last_donation_date, emergency_opt_in, notes) VALUES (2, 'Priya Nair', 'O-', 34, '+91-98201-44022', 'North Sector', 'Available', '2026-07-10', 1, 'Night & weekend emergency responder');
+INSERT INTO donors (id, full_name, blood_group, age, phone, area, availability, last_donation_date, emergency_opt_in, notes) VALUES (3, 'Rohan Kulkarni', 'O+', 26, '+91-98201-44033', 'East Zone', 'Available', '2026-09-02', 1, 'Regular platelet & whole blood donor');
+INSERT INTO donors (id, full_name, blood_group, age, phone, area, availability, last_donation_date, emergency_opt_in, notes) VALUES (4, 'Sana Siddiqui', 'A-', 31, '+91-98201-44044', 'Central District', 'Available', '', 1, 'Verified first-time donor');
+INSERT INTO donors (id, full_name, blood_group, age, phone, area, availability, last_donation_date, emergency_opt_in, notes) VALUES (5, 'Vikram Joshi', 'A+', 41, '+91-98201-44055', 'South Hub', 'Recently Donated', '2026-11-20', 1, 'In 56-day recovery cooldown');
+INSERT INTO donors (id, full_name, blood_group, age, phone, area, availability, last_donation_date, emergency_opt_in, notes) VALUES (6, 'Meera Krishnan', 'B-', 27, '+91-98201-44066', 'North Sector', 'Available', '2026-08-25', 1, 'On-call emergency volunteer');
+INSERT INTO donors (id, full_name, blood_group, age, phone, area, availability, last_donation_date, emergency_opt_in, notes) VALUES (7, 'Kabir Sharma', 'B+', 33, '+91-98201-44077', 'East Zone', 'Available', '2026-09-18', 1, 'Hospital staff donor');
+INSERT INTO donors (id, full_name, blood_group, age, phone, area, availability, last_donation_date, emergency_opt_in, notes) VALUES (8, 'Elena DSouza', 'AB-', 24, '+91-98201-44088', 'Central District', 'Available', '2026-06-30', 1, 'Rare AB- plasma & whole blood');
+INSERT INTO donors (id, full_name, blood_group, age, phone, area, availability, last_donation_date, emergency_opt_in, notes) VALUES (9, 'Farhan Ali', 'AB+', 38, '+91-98201-44099', 'South Hub', 'Unavailable', '2026-11-25', 0, 'Travelling until next month');
+
+INSERT INTO emergency_requests (id, patient_name, hospital_name, blood_group, component, units_needed, units_fulfilled, urgency, contact_phone, area, status, notes) VALUES (1, 'Emergency Trauma #408', 'City General Trauma ICU', 'O-', 'Whole Blood', 4, 1, 'Critical', '+91-98111-90001', 'Central District', 'Partially Fulfilled', 'Post-accident hemorrhage; urgent O- needed.');
+INSERT INTO emergency_requests (id, patient_name, hospital_name, blood_group, component, units_needed, units_fulfilled, urgency, contact_phone, area, status, notes) VALUES (2, 'Ward 3B Pediatric Case', 'St. Jude Childrens Hospital', 'B-', 'PRBC', 2, 0, 'Critical', '+91-98111-90002', 'North Sector', 'Open', 'Pediatric transfusion scheduled tonight.');
+INSERT INTO emergency_requests (id, patient_name, hospital_name, blood_group, component, units_needed, units_fulfilled, urgency, contact_phone, area, status, notes) VALUES (3, 'Cardiac Bypass Prep', 'Metro Heart Institute', 'A+', 'Platelets', 3, 0, 'High', '+91-98111-90003', 'East Zone', 'Open', 'Pre-op platelet support.');
+  </script>
+
+    <script>
+        const STORAGE_KEY = "local_blood_bank_sql_db_v1";
+        const BLOOD_GROUPS = ["O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+"];
+        const COOLDOWN_DAYS = 56;
+
+        const RBC_COMPAT = {
+            "O-": ["O-"],
+            "O+": ["O+", "O-"],
+            "A-": ["A-", "O-"],
+            "A+": ["A+", "A-", "O+", "O-"],
+            "B-": ["B-", "O-"],
+            "B+": ["B+", "B-", "O+", "O-"],
+            "AB-": ["AB-", "A-", "B-", "O-"],
+            "AB+": ["AB+", "AB-", "A+", "A-", "B+", "B-", "O+", "O-"],
+        };
+
+        const FFP_COMPAT = {
+            "AB+": ["AB+", "AB-"],
+            "AB-": ["AB-", "AB+"],
+            "A+": ["A+", "A-", "AB+", "AB-"],
+            "A-": ["A-", "A+", "AB-", "AB+"],
+            "B+": ["B+", "B-", "AB+", "AB-"],
+            "B-": ["B-", "B+", "AB-", "AB+"],
+            "O+": ["O+", "O-", "A+", "A-", "B+", "B-", "AB+", "AB-"],
+            "O-": ["O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+"],
+        };
+
+        class MiniSQL {
+            constructor(storageKey) {
+                this.storageKey = storageKey;
+                this.tables = {};
+                this.meta = {};
+            }
+
+            loadOrSeed(seedSQL) {
+                const saved = localStorage.getItem(this.storageKey);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    this.tables = parsed.tables;
+                    this.meta = parsed.meta;
+                } else {
+                    this.execBatch(seedSQL);
+                    this.save();
+                }
+            }
+
+            reset(seedSQL) {
+                this.tables = {};
+                this.meta = {};
+                this.execBatch(seedSQL);
+                this.save();
+            }
+
+            save() {
+                localStorage.setItem(this.storageKey, JSON.stringify({ tables: this.tables, meta: this.meta }));
+            }
+
+            execBatch(sqlText) {
+                const statements = sqlText
+                    .split(/;\s*(?:\r?\n|$)/)
+                    .map(s => s.trim())
+                    .filter(Boolean);
+                let lastResult = null;
+                for (const stmt of statements) {
+                    lastResult = this.exec(stmt);
+                }
+                return lastResult;
+            }
+
+            _parseLiteral(token) {
+                const t = token.trim();
+                if ((t.startsWith("'") && t.endsWith("'")) || (t.startsWith('"') && t.endsWith('"'))) {
+                    return t.slice(1, -1);
+                }
+                if (t.toUpperCase() === "NULL") return null;
+                if (!Number.isNaN(Number(t)) && t !== "") return Number(t);
+                return t;
+            }
+
+            _splitArgs(str) {
+                const out = [];
+                let cur = "";
+                let quote = null;
+                for (let i = 0; i < str.length; i++) {
+                    const ch = str[i];
+                    if ((ch === "'" || ch === '"') && str[i - 1] !== "\\") {
+                        quote = quote === ch ? null : (quote || ch);
+                        cur += ch;
+                    } else if (ch === "," && !quote) {
+                        out.push(cur.trim());
+                        cur = "";
+                    } else {
+                        cur += ch;
+                    }
+                }
+                if (cur.trim()) out.push(cur.trim());
+                return out;
+            }
+
+            _evalWhere(row, whereClause) {
+                if (!whereClause) return true;
+                const parts = whereClause.split(/\s+AND\s+/i);
+                return parts.every(cond => {
+                    const m = cond.trim().match(/^(\w+)\s*(=|!=|<=|>=|<|>)\s*(.+)$/);
+                    if (!m) return true;
+                    const [, col, op, rawVal] = m;
+                    const lhs = row[col];
+                    const rhs = this._parseLiteral(rawVal);
+                    if (op === "=") return lhs === rhs;
+                    if (op === "!=") return lhs !== rhs;
+                    if (op === "<") return Number(lhs) < Number(rhs);
+                    if (op === ">") return Number(lhs) > Number(rhs);
+                    if (op === "<=") return Number(lhs) <= Number(rhs);
+                    if (op === ">=") return Number(lhs) >= Number(rhs);
+                    return true;
+                });
+            }
+
+            exec(sql) {
+                const clean = sql.trim().replace(/;$/, "");
+
+                let m = clean.match(/^CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(\w+)\s*\(([\s\S]+)\)$/i);
+                if (m) {
+                    const table = m[1];
+                    const cols = m[2].split(",").map(c => c.trim().split(/\s+/)[0]);
+                    this.tables[table] = this.tables[table] || [];
+                    this.meta[table] = { columns: cols, nextId: 1 };
+                    return { type: "DDL", table };
+                }
+
+                m = clean.match(/^INSERT\s+INTO\s+(\w+)\s*\(([^)]+)\)\s*VALUES\s*\(([\s\S]+)\)$/i);
+                if (m) {
+                    const [, table, colStr, valStr] = m;
+                    const cols = colStr.split(",").map(c => c.trim());
+                    const vals = this._splitArgs(valStr).map(v => this._parseLiteral(v));
+                    const row = {};
+                    cols.forEach((c, idx) => { row[c] = vals[idx]; });
+                    if (row.id == null) {
+                        row.id = this.meta[table].nextId++;
+                    } else {
+                        this.meta[table].nextId = Math.max(this.meta[table].nextId, Number(row.id) + 1);
+                    }
+                    this.tables[table].push(row);
+                    this.save();
+                    return { type: "INSERT", rowsAffected: 1, row };
+                }
+
+                m = clean.match(/^UPDATE\s+(\w+)\s+SET\s+([\s\S]+?)(?:\s+WHERE\s+([\s\S]+))?$/i);
+                if (m) {
+                    const [, table, setClause, whereClause] = m;
+                    const assignments = this._splitArgs(setClause).map(pair => {
+                        const idx = pair.indexOf("=");
+                        return [pair.slice(0, idx).trim(), this._parseLiteral(pair.slice(idx + 1))];
+                    });
+                    let count = 0;
+                    for (const row of this.tables[table] || []) {
+                        if (this._evalWhere(row, whereClause)) {
+                            for (const [col, val] of assignments) row[col] = val;
+                            count++;
+                        }
+                    }
+                    this.save();
+                    return { type: "UPDATE", rowsAffected: count };
+                }
+
+                m = clean.match(/^DELETE\s+FROM\s+(\w+)(?:\s+WHERE\s+([\s\S]+))?$/i);
+                if (m) {
+                    const [, table, whereClause] = m;
+                    const before = (this.tables[table] || []).length;
+                    this.tables[table] = (this.tables[table] || []).filter(r => !this._evalWhere(r, whereClause));
+                    this.save();
+                    return { type: "DELETE", rowsAffected: before - this.tables[table].length };
+                }
+
+                m = clean.match(/^SELECT\s+([\s\S]+?)\s+FROM\s+(\w+)(?:\s+WHERE\s+([\s\S]+?))?(?:\s+ORDER\s+BY\s+([\s\S]+))?$/i);
+                if (m) {
+                    const [, colPart, table, whereClause, orderClause] = m;
+                    const rows = (this.tables[table] || []).filter(r => this._evalWhere(r, whereClause));
+                    let projected = rows.map(r => {
+                        if (colPart.trim() === "*") return { ...r };
+                        const out = {};
+                        for (const c of colPart.split(",").map(x => x.trim())) out[c] = r[c];
+                        return out;
+                    });
+                    if (orderClause) {
+                        const [ordCol, ordDir = "ASC"] = orderClause.trim().split(/\s+/);
+                        const mult = ordDir.toUpperCase() === "DESC" ? -1 : 1;
+                        projected.sort((a, b) => (a[ordCol] > b[ordCol] ? 1 : a[ordCol] < b[ordCol] ? -1 : 0) * mult);
+                    }
+                    return { type: "SELECT", rows: projected };
+                }
+
+                throw new Error("Unsupported SQL syntax in embedded MiniSQL: " + clean);
+            }
+        }
+
+        const seedSQL = document.getElementById("portal-sql").textContent.trim();
+        const db = new MiniSQL(STORAGE_KEY);
+        db.loadOrSeed(seedSQL);
+
+        function escSql(val) {
+            return String(val ?? "").replace(/'/g, "");
+        }
+
+        function getCompatibleGroups(group, component) {
+            return component === "FFP" ? FFP_COMPAT[group] : RBC_COMPAT[group];
+        }
+
+        function getEligibility(lastDateStr) {
+            if (!lastDateStr) return { eligible: true, daysLeft: 0 };
+            const last = new Date(lastDateStr + "T00:00:00");
+            const next = new Date(last.getTime() + COOLDOWN_DAYS * 86400000);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const diffDays = Math.ceil((next - today) / 86400000);
+            return { eligible: diffDays <= 0, daysLeft: Math.max(0, diffDays) };
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById("toast");
+            el.textContent = msg;
+            el.style.display = "block";
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 3000);
+        }
+
+        function openModal(id) { document.getElementById(id).showModal(); }
+        function closeModal(id) { document.getElementById(id).close(); }
+
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+                document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+                btn.classList.add("active");
+                document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+            });
+        });
+
+        function renderAll() {
+            const banks = db.exec("SELECT * FROM blood_banks ORDER BY distance_km ASC").rows;
+            const inventory = db.exec("SELECT * FROM inventory").rows;
+            const donors = db.exec("SELECT * FROM donors ORDER BY id DESC").rows;
+            const emergencies = db.exec("SELECT * FROM emergency_requests ORDER BY id DESC").rows;
+
+            const bankMap = Object.fromEntries(banks.map(b => [b.id, b]));
+            const totalUnits = inventory.reduce((s, r) => s + r.units, 0);
+            const readyDonors = donors.filter(d => d.availability === "Available" && getEligibility(d.last_donation_date).eligible).length;
+            const openSOS = emergencies.filter(e => e.status !== "Fulfilled").length;
+
+            const groupTotals = BLOOD_GROUPS.map(bg => {
+                const units = inventory.filter(i => i.blood_group === bg).reduce((s, r) => s + r.units, 0);
+                const ready = donors.filter(d => d.blood_group === bg && d.availability === "Available" && getEligibility(d.last_donation_date).eligible).length;
+                const status = units <= 4 ? "Critical" : units <= 10 ? "Low" : "Healthy";
+                return { bg, units, ready, status };
+            });
+            const criticalCount = groupTotals.filter(g => g.status === "Critical").length;
+
+            document.getElementById("kpiGrid").innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">Total Stock Units</div>
+          <div class="kpi-value">${totalUnits}</div>
+          <div class="kpi-sub">Across ${banks.length} local blood banks</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Ready Eligible Donors</div>
+          <div class="kpi-value" style="color:var(--emerald)">${readyDonors}</div>
+          <div class="kpi-sub">${donors.length} total registered donors</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Active SOS Alerts</div>
+          <div class="kpi-value" style="color:var(--crimson)">${openSOS}</div>
+          <div class="kpi-sub">${emergencies.length} total emergency logs</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Critical Shortage Groups</div>
+          <div class="kpi-value" style="color:${criticalCount ? "var(--crimson)" : "var(--emerald)"}">${criticalCount}</div>
+          <div class="kpi-sub">${groupTotals.filter(g => g.status === "Critical").map(g => g.bg).join(", ") || "All groups stable"}</div>
+        </div>
+      `;
+
+            document.getElementById("bloodGrid").innerHTML = groupTotals.map(g => `
+        <div class="blood-tile ${g.status.toLowerCase()}" onclick="quickMatch('${g.bg}')">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="blood-type">${g.bg}</span>
+            <span class="badge badge-${g.status.toLowerCase()}">${g.status}</span>
+          </div>
+          <div class="blood-units">${g.units} units</div>
+          <div class="blood-meta">${g.ready} ready donor(s)</div>
+        </div>
+      `).join("");
+
+            document.getElementById("sosList").innerHTML = emergencies.map(e => `
+        <div class="sos-item ${e.status === "Fulfilled" ? "fulfilled" : ""}">
+          <div class="sos-top">
+            <div>
+              <strong>${e.patient_name}</strong> &middot; <span style="color:var(--crimson);font-weight:700">${e.blood_group} (${e.component})</span>
+            </div>
+            <span class="badge ${e.status === "Fulfilled" ? "badge-healthy" : e.urgency === "Critical" ? "badge-critical" : "badge-low"}">
+              ${e.urgency} &middot; ${e.status}
+            </span>
+          </div>
+          <div class="sos-meta">
+            ${e.hospital_name} (${e.area}) &bull; Needed: ${e.units_fulfilled}/${e.units_needed} units &bull; ${e.contact_phone}
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-secondary btn-sm" onclick="quickMatch('${e.blood_group}', '${e.component}', ${e.units_needed})">Find Match</button>
+            ${e.status !== "Fulfilled" ? `<button class="btn btn-primary btn-sm" onclick="fulfillSOS(${e.id}, ${e.units_needed})">Mark Fulfilled</button>` : ""}
+          </div>
+        </div>
+      `).join("");
+
+            const bankFilter = document.getElementById("invBankFilter");
+            const prevBank = bankFilter.value;
+            bankFilter.innerHTML = `<option value="">All Blood Banks</option>` + banks.map(b => `<option value="${b.id}">${b.name}</option>`).join("");
+            bankFilter.value = prevBank;
+
+            document.getElementById("banksGrid").innerHTML = banks.map(b => {
+                const bankInv = inventory.filter(i => i.bank_id === b.id);
+                const sumUnits = bankInv.reduce((s, r) => s + r.units, 0);
+                return `
+          <div class="card" style="margin-bottom:0">
+            <div class="card-header">
+              <div>
+                <div class="card-title">${b.name}</div>
+                <div style="font-size:0.82rem;color:var(--muted)">${b.address}, ${b.area}</div>
+              </div>
+              <span class="badge ${b.is_24x7 ? "badge-healthy" : "badge-muted"}">${b.is_24x7 ? "24/7 Open" : "Day Hours"}</span>
+            </div>
+            <div style="font-size:0.85rem;color:var(--muted)">
+              Phone: <strong>${b.phone}</strong> &bull; Distance: ${b.distance_km} km &bull; Total: <strong>${sumUnits} units</strong>
+            </div>
+            <div class="mini-groups">
+              ${BLOOD_GROUPS.map(bg => {
+                    const u = bankInv.filter(i => i.blood_group === bg).reduce((s, r) => s + r.units, 0);
+                    return `<div class="mini-group"><span>${bg}</span><strong>${u}</strong></div>`;
+                }).join("")}
+            </div>
+          </div>
+        `;
+            }).join("");
+
+            renderInventory(bankMap);
+            renderDonors();
+            runMatcher();
+            document.getElementById("sqlSchemaPreview").textContent = seedSQL;
+        }
+
+        function renderInventory(bankMapArg) {
+            const banks = db.exec("SELECT * FROM blood_banks").rows;
+            const bankMap = bankMapArg || Object.fromEntries(banks.map(b => [b.id, b]));
+            const bFilter = document.getElementById("invBankFilter").value;
+            const gFilter = document.getElementById("invGroupFilter").value;
+            const cFilter = document.getElementById("invCompFilter").value;
+
+            const rows = db.exec("SELECT * FROM inventory ORDER BY bank_id ASC").rows.filter(r =>
+                (!bFilter || String(r.bank_id) === bFilter) &&
+                (!gFilter || r.blood_group === gFilter) &&
+                (!cFilter || r.component === cFilter)
+            );
+
+            document.getElementById("inventoryTable").innerHTML = rows.map(r => {
+                const status = r.units <= 2 ? "Critical" : r.units < r.min_threshold ? "Low" : "Healthy";
+                return `
+          <tr>
+            <td><strong>${bankMap[r.bank_id]?.name || "Bank #" + r.bank_id}</strong></td>
+            <td><strong style="color:var(--crimson)">${r.blood_group}</strong></td>
+            <td>${r.component}</td>
+            <td><strong>${r.units}</strong> <span style="color:var(--muted);font-size:0.78rem">(min ${r.min_threshold})</span></td>
+            <td><span class="badge badge-${status.toLowerCase()}">${status}</span></td>
+            <td>${r.expiring_soon ? `<span class="badge badge-low">${r.expiring_soon} exp</span>` : "-"}</td>
+            <td>
+              <button class="btn btn-secondary btn-sm" onclick="adjustStock(${r.id}, ${r.units}, -1)">-1</button>
+              <button class="btn btn-secondary btn-sm" onclick="adjustStock(${r.id}, ${r.units}, 1)">+1</button>
+            </td>
+          </tr>
+        `;
+            }).join("");
+        }
+
+        function renderDonors() {
+            const q = document.getElementById("donorSearch").value.trim().toLowerCase();
+            const group = document.getElementById("donorGroupFilter").value;
+            const includeCompat = document.getElementById("donorCompatibleToggle").checked;
+            const readyOnly = document.getElementById("donorReadyOnly").checked;
+            const allowedGroups = group ? (includeCompat ? getCompatibleGroups(group, "Whole Blood") : [group]) : null;
+
+            const rows = db.exec("SELECT * FROM donors ORDER BY id DESC").rows.filter(d => {
+                const elig = getEligibility(d.last_donation_date);
+                const readyNow = d.availability === "Available" && elig.eligible;
+                if (allowedGroups && !allowedGroups.includes(d.blood_group)) return false;
+                if (readyOnly && !readyNow) return false;
+                if (q && !`${d.full_name} ${d.area} ${d.phone} ${d.blood_group}`.toLowerCase().includes(q)) return false;
+                return true;
+            });
+
+            document.getElementById("donorsTable").innerHTML = rows.map(d => {
+                const elig = getEligibility(d.last_donation_date);
+                return `
+          <tr>
+            <td><strong>${d.full_name}</strong><div style="font-size:0.76rem;color:var(--muted)">Age ${d.age} &bull; ${d.notes || ""}</div></td>
+            <td><strong style="color:var(--crimson)">${d.blood_group}</strong></td>
+            <td>${d.area}<div style="font-size:0.78rem;color:var(--muted)">${d.phone}</div></td>
+            <td><span class="badge ${d.availability === "Available" ? "badge-healthy" : "badge-muted"}">${d.availability}</span></td>
+            <td>${elig.eligible ? `<span class="badge badge-healthy">Eligible Now</span>` : `<span class="badge badge-low">${elig.daysLeft}d cooldown</span>`}</td>
+            <td style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn btn-secondary btn-sm" onclick="toggleDonorAvailability(${d.id}, '${d.availability}')">Toggle Status</button>
+              <button class="btn btn-primary btn-sm" onclick="logDonorDonation(${d.id})">Log Donation</button>
+            </td>
+          </tr>
+        `;
+            }).join("") || `<tr><td colspan="6" style="text-align:center;color:var(--muted)">No donors match the current filter.</td></tr>`;
+        }
+
+        function quickMatch(bg, comp = "Whole Blood", units = 2) {
+            document.getElementById("matchBloodGroup").value = bg;
+            document.getElementById("matchComponent").value = comp;
+            document.getElementById("matchUnits").value = units;
+            runMatcher();
+        }
+
+        function runMatcher() {
+            const bg = document.getElementById("matchBloodGroup").value;
+            const comp = document.getElementById("matchComponent").value;
+            const unitsNeeded = Number(document.getElementById("matchUnits").value || 1);
+            const compat = getCompatibleGroups(bg, comp);
+            const banks = Object.fromEntries(db.exec("SELECT * FROM blood_banks").rows.map(b => [b.id, b]));
+            const inv = db.exec(`SELECT * FROM inventory WHERE component = '${escSql(comp)}'`).rows
+                .filter(i => i.units > 0 && compat.includes(i.blood_group))
+                .sort((a, b) => compat.indexOf(a.blood_group) - compat.indexOf(b.blood_group) || b.units - a.units);
+
+            const donors = db.exec("SELECT * FROM donors").rows
+                .filter(d => d.availability === "Available" && getEligibility(d.last_donation_date).eligible && compat.includes(d.blood_group))
+                .sort((a, b) => compat.indexOf(a.blood_group) - compat.indexOf(b.blood_group));
+
+            const totalCompat = inv.reduce((s, r) => s + r.units, 0);
+
+            document.getElementById("matcherResults").innerHTML = `
+        <div class="match-box">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center">
+            <div>
+              Compatible for <strong>${bg} (${comp})</strong>:
+              <span class="badge badge-blue">${compat.join(" , ")}</span>
+            </div>
+            <span class="badge ${totalCompat >= unitsNeeded ? "badge-healthy" : "badge-critical"}">
+              ${totalCompat} compatible units in stock (need ${unitsNeeded})
+            </span>
+          </div>
+
+          <div style="margin-top:10px;font-size:0.84rem;font-weight:700">Matched Blood Bank Stock (${inv.length})</div>
+          <div class="match-list">
+            ${inv.slice(0, 4).map(i => `
+              <div class="match-card">
+                <div style="display:flex;justify-content:space-between">
+                  <strong>${banks[i.bank_id]?.name || "Bank"}</strong>
+                  <span class="badge ${i.blood_group === bg ? "badge-healthy" : "badge-blue"}">${i.blood_group === bg ? "Exact" : "Compatible"}</span>
+                </div>
+                <div style="font-size:0.82rem;color:var(--muted);margin-top:4px">
+                  ${i.blood_group} &bull; <strong>${i.units} units</strong> &bull; ${banks[i.bank_id]?.distance_km} km &bull; ${banks[i.bank_id]?.phone}
+                </div>
+              </div>
+            `).join("") || `<div style="color:var(--muted);font-size:0.84rem">No compatible stock units found.</div>`}
+          </div>
+
+          <div style="margin-top:12px;font-size:0.84rem;font-weight:700">Ready Eligible Donors (${donors.length})</div>
+          <div class="match-list">
+            ${donors.slice(0, 4).map(d => `
+              <div class="match-card">
+                <div style="display:flex;justify-content:space-between">
+                  <strong>${d.full_name} (${d.blood_group})</strong>
+                  <span class="badge ${d.blood_group === bg ? "badge-healthy" : "badge-blue"}">${d.blood_group === bg ? "Exact" : "Compatible"}</span>
+                </div>
+                <div style="font-size:0.82rem;color:var(--muted);margin-top:4px">
+                  ${d.area} &bull; ${d.phone}
+                </div>
+              </div>
+            `).join("") || `<div style="color:var(--muted);font-size:0.84rem">No eligible donors currently available.</div>`}
+          </div>
+        </div>
+      `;
+        }
+
+        function adjustStock(invId, currentUnits, delta) {
+            const next = currentUnits + delta;
+            if (next < 0) return showToast("Units cannot go below 0.");
+            db.exec(`UPDATE inventory SET units = ${next} WHERE id = ${invId}`);
+            renderAll();
+            showToast(`Updated inventory item #${invId} to ${next} unit(s).`);
+        }
+
+        function toggleDonorAvailability(id, current) {
+            const next = current === "Available" ? "Unavailable" : "Available";
+            db.exec(`UPDATE donors SET availability = '${next}' WHERE id = ${id}`);
+            renderAll();
+            showToast(`Donor #${id} marked ${next}.`);
+        }
+
+        function logDonorDonation(id) {
+            const today = new Date().toISOString().slice(0, 10);
+            db.exec(`UPDATE donors SET availability = 'Recently Donated', last_donation_date = '${today}' WHERE id = ${id}`);
+            renderAll();
+            showToast("Donation logged; 56-day cooldown activated.");
+        }
+
+        function fulfillSOS(id, needed) {
+            db.exec(`UPDATE emergency_requests SET status = 'Fulfilled', units_fulfilled = ${needed} WHERE id = ${id}`);
+            renderAll();
+            showToast(`SOS #${id} marked Fulfilled.`);
+        }
+
+        function submitSOS(event) {
+            event.preventDefault();
+            const sql = `INSERT INTO emergency_requests (patient_name, hospital_name, blood_group, component, units_needed, units_fulfilled, urgency, contact_phone, area, status, notes) VALUES ('${escSql(document.getElementById("sosPatient").value)}', '${escSql(document.getElementById("sosHospital").value)}', '${escSql(document.getElementById("sosGroup").value)}', '${escSql(document.getElementById("sosComponent").value)}', ${Number(document.getElementById("sosUnits").value)}, 0, '${escSql(document.getElementById("sosUrgency").value)}', '${escSql(document.getElementById("sosPhone").value)}', '${escSql(document.getElementById("sosArea").value)}', 'Open', '${escSql(document.getElementById("sosNotes").value)}')`;
+            db.exec(sql);
+            closeModal("sosModal");
+            event.target.reset();
+            renderAll();
+            showToast("Emergency SOS broadcasted.");
+        }
+
+        function submitDonor(event) {
+            event.preventDefault();
+            const sql = `INSERT INTO donors (full_name, blood_group, age, phone, area, availability, last_donation_date, emergency_opt_in, notes) VALUES ('${escSql(document.getElementById("donorName").value)}', '${escSql(document.getElementById("donorGroup").value)}', ${Number(document.getElementById("donorAge").value)}, '${escSql(document.getElementById("donorPhone").value)}', '${escSql(document.getElementById("donorArea").value)}', 'Available', '${escSql(document.getElementById("donorLastDate").value)}', 1, '${escSql(document.getElementById("donorNotes").value)}')`;
+            db.exec(sql);
+            closeModal("donorModal");
+            event.target.reset();
+            renderAll();
+            showToast("New emergency donor registered.");
+        }
+
+        function loadPresetSQL(query) {
+            document.getElementById("sqlQueryInput").value = query;
+            executeUserSQL();
+        }
+
+        function executeUserSQL() {
+            const q = document.getElementById("sqlQueryInput").value.trim();
+            const outEl = document.getElementById("sqlOutput");
+            const metaEl = document.getElementById("sqlMeta");
+            try {
+                const res = db.exec(q);
+                if (res.type === "SELECT") {
+                    metaEl.textContent = `${res.rows.length} row(s) returned`;
+                    if (res.rows.length === 0) {
+                        outEl.innerHTML = `<div style="color:var(--muted);padding:10px">Empty result set.</div>`;
+                        return;
+                    }
+                    const cols = Object.keys(res.rows[0]);
+                    outEl.innerHTML = `
+            <table>
+              <thead><tr>${cols.map(c => `<th>${c}</th>`).join("")}</tr></thead>
+              <tbody>${res.rows.map(r => `<tr>${cols.map(c => `<td>${r[c] ?? ""}</td>`).join("")}</tr>`).join("")}</tbody>
+            </table>
+          `;
+                } else {
+                    metaEl.textContent = `${res.type} executed (${res.rowsAffected ?? 0} row(s) affected)`;
+                    outEl.innerHTML = "";
+                    renderAll();
+                }
+            } catch (err) {
+                metaEl.textContent = "SQL Error";
+                outEl.innerHTML = `<div style="color:var(--crimson);font-weight:600">${err.message}</div>`;
+            }
+        }
+
+        function resetDatabase() {
+            db.reset(seedSQL);
+            renderAll();
+            executeUserSQL();
+            showToast("SQL database reset to initial seed data.");
+        }
+
+        renderAll();
+        executeUserSQL();
+    </script>
+</body>
+
+</html>
